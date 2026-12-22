@@ -273,7 +273,7 @@ t.innerHTML=s;
 .head .sub{margin-top:4px;font-size:15px}
 .row{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 12px 10px;margin:0 -12px;scrollbar-width:none}
 .row::-webkit-scrollbar{display:none}
-.ev{flex:0 0 74%;scroll-snap-align:center}
+.ev{flex:0 0 58%;scroll-snap-align:center}
 .ev .card{cursor:pointer}
 .ev .blk{position:absolute;text-align:center}
 .ev .dt{font:400 8.6cqw/1 Cinzel,serif;color:var(--gold)}
@@ -294,6 +294,11 @@ t.innerHTML=s;
 .pill{display:flex;white-space:nowrap;align-items:center;justify-content:center;gap:7px;margin:10px auto 0;width:max-content;max-width:100%;padding:6px 12px;border-radius:99px;background:#fdf0f4;border:1px solid #dcc7a0;font-size:14px;color:var(--ink)}
 .pill i{width:13px;height:13px;border-radius:50%;display:inline-block;box-shadow:0 0 0 1px rgba(0,0,0,.12) inset}
 .pill span{color:var(--gold);font-style:italic;margin-left:2px}
+.ev .pill{flex-wrap:wrap;row-gap:3px;width:auto;padding:6px 10px;border-radius:16px;font-size:13.5px}
+.ev .pill span{order:-1;flex:0 0 100%;text-align:center;font-size:12px;margin:0}
+.ev .pill i{width:11px;height:11px}
+.pill span::after{content:" ·"}
+.ev .pill span::after{content:none}
 .nav{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:6px}
 .nav button{width:50px;height:50px;border-radius:50%;border:2px solid #e3c98f;background:linear-gradient(#7a4f2b,#5b3820);color:#fbf3e2;font:600 26px/1 Cinzel,serif;cursor:pointer;box-shadow:0 6px 14px rgba(70,40,15,.3),0 0 0 4px rgba(201,163,91,.22);transition:transform .15s,opacity .3s,box-shadow .3s}
 .nav button:active{transform:scale(.92)}
@@ -493,7 +498,7 @@ const evCard=e=>`<div class="card" data-k="${e.k}"><div class="bg" style="backgr
   <div class="dt f">${e.dt}</div><div class="dy f" style="--d:120">${e.dy}</div><div class="ds f" style="--d:240">${e.ds}</div>
   <div class="ti f" style="--d:380">${e.ti}</div>${e.lo?'':`<div class="tm f" style="--d:520">${e.tm}</div><div class="vn f" style="--d:640">${e.vn}</div>`}</div>${e.lo?`<div class="blk lo" style="left:${e.x-e.lo.w/2}%;width:${e.lo.w}%;top:${e.lo.top}%"><div class="tm f" style="--d:520">${e.tm}</div><div class="vn f" style="--d:640">${e.vn}</div></div>`:''}</div>`;
 const row=document.getElementById('evrow');
-row.innerHTML=EVENTS.map(e=>`<div class="ev">${evCard(e)}<div class="pill">${e.dots.map(c=>`<i style="background:${c}"></i>`).join('')}<span>Colour theme ·</span> ${e.theme}</div></div>`).join('');
+row.innerHTML=EVENTS.map(e=>`<div class="ev">${evCard(e)}<div class="pill">${e.dots.map(c=>`<i style="background:${c}"></i>`).join('')}<span>Colour theme</span> ${e.theme}</div></div>`).join('');
 
 
 /* shloka word by word */
