@@ -256,9 +256,14 @@ t.innerHTML=s;
 .head{text-align:center;padding:10px 0 0}
 .head h2{margin:0;font:500 26px/1.1 Cinzel,serif;color:var(--brown);letter-spacing:.06em}
 .head p{margin:4px 0 0;font-style:italic;color:var(--gold);font-size:16px}
+.head .swipe{display:inline-flex;align-items:center;gap:10px;margin-top:8px;padding:6px 16px;border-radius:99px;background:#f6ebd3;border:1px solid #d9bf8c;font:600 16px/1.2 "Cormorant Garamond",serif;font-style:normal;color:#5e4024}
+.head .swipe .ar{display:inline-block;font:700 18px/1 Cinzel,serif;color:#9a7430}
+.head .swipe .ar.l{animation:nudgeL 1.6s ease-in-out infinite}.head .swipe .ar.r{animation:nudgeR 1.6s ease-in-out infinite}
+@keyframes nudgeL{50%{transform:translateX(-4px)}}@keyframes nudgeR{50%{transform:translateX(4px)}}
+.head .sub{margin-top:4px;font-size:15px}
 .row{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 12px 10px;margin:0 -12px;scrollbar-width:none}
 .row::-webkit-scrollbar{display:none}
-.ev{flex:0 0 80%;scroll-snap-align:center}
+.ev{flex:0 0 74%;scroll-snap-align:center}
 .ev .card{cursor:pointer}
 .ev .blk{position:absolute;text-align:center}
 .ev .dt{font:400 8.6cqw/1 Cinzel,serif;color:var(--gold)}
@@ -279,13 +284,21 @@ t.innerHTML=s;
 .pill{display:flex;white-space:nowrap;align-items:center;justify-content:center;gap:7px;margin:10px auto 0;width:max-content;max-width:100%;padding:6px 12px;border-radius:99px;background:#fbf5e5;border:1px solid #dcc7a0;font-size:14px;color:var(--ink)}
 .pill i{width:13px;height:13px;border-radius:50%;display:inline-block;box-shadow:0 0 0 1px rgba(0,0,0,.12) inset}
 .pill span{color:var(--gold);font-style:italic;margin-left:2px}
-.nav{display:flex;justify-content:center;gap:10px;margin-top:2px}
-.nav button{width:44px;height:44px;border-radius:50%;border:1px solid #cdb488;background:#fbf5e5;color:var(--brown);font-size:20px;cursor:pointer}
+.nav{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:6px}
+.nav button{width:50px;height:50px;border-radius:50%;border:2px solid #e3c98f;background:linear-gradient(#7a4f2b,#5b3820);color:#fbf3e2;font:600 26px/1 Cinzel,serif;cursor:pointer;box-shadow:0 6px 14px rgba(70,40,15,.3),0 0 0 4px rgba(201,163,91,.22);transition:transform .15s,opacity .3s,box-shadow .3s}
+.nav button:active{transform:scale(.92)}
+.nav button:focus-visible{outline:2px solid #a8823f;outline-offset:3px}
+.nav button[disabled]{opacity:.35;box-shadow:none;cursor:default}
+.nav button.glow{animation:navglow 1.8s ease-in-out infinite}
+@keyframes navglow{50%{box-shadow:0 6px 18px rgba(70,40,15,.35),0 0 0 8px rgba(201,163,91,.35)}}
+.dots{display:flex;gap:7px}
+.dots i{width:8px;height:8px;border-radius:50%;background:#d6c19a;transition:all .3s}
+.dots i.on{width:22px;border-radius:5px;background:#7a4f2b}
 </style>
 <section aria-label="The celebrations">
-  <div class="head"><h2>The Celebrations</h2><p>Swipe sideways · tap a card to open it</p></div>
+  <div class="head"><h2>The Celebrations</h2><p class="swipe"><span class="ar l">‹‹</span>Swipe sideways to see all four<span class="ar r">››</span></p><p class="sub">Tap a card to open it full screen</p></div>
   <div class="row" id="evrow"></div>
-  <div class="nav"><button data-row="evrow" data-dir="-1" aria-label="Previous">‹</button><button data-row="evrow" data-dir="1" aria-label="Next">›</button></div>
+  <div class="nav"><button data-row="evrow" data-dir="-1" aria-label="Previous celebration">‹</button><span class="dots" id="evdots" aria-hidden="true"></span><button class="glow" data-row="evrow" data-dir="1" aria-label="Next celebration">›</button></div>
 </section>
 
 <!-- 6 · Send your wishes -->
@@ -552,6 +565,19 @@ wf.addEventListener('submit',e=>{e.preventDefault();
 [wn,wm].forEach(f=>f.addEventListener('input',()=>we.textContent=''));
 ws.addEventListener('click',e=>{if(e.target===ws||e.target.closest('.no'))wsClose();else if(e.target.closest('.add'))setTimeout(wsClose,400)});
 addEventListener('keydown',e=>{if(e.key==='Escape')wsClose()});
+
+/* celebrations row: dots, highlighted arrows, a gentle peek on first view */
+{const row=document.getElementById('evrow'),dots=document.getElementById('evdots'),nav=row.parentElement.querySelector('.nav'),
+  prev=nav.querySelector('[data-dir="-1"]'),next=nav.querySelector('[data-dir="1"]');
+ dots.innerHTML=[...row.children].map(()=>'<i></i>').join('');
+ const upd=()=>{const w=row.children[0].offsetWidth+14,i=Math.round(row.scrollLeft/w),n=row.children.length;
+   [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===Math.min(i,n-1)));
+   prev.disabled=row.scrollLeft<8;next.disabled=row.scrollLeft>row.scrollWidth-row.clientWidth-8};
+ row.addEventListener('scroll',()=>{upd();if(row.scrollLeft>20)next.classList.remove('glow')},{passive:true});upd();
+ const peek=new IntersectionObserver(es=>{if(es[0].isIntersecting){peek.disconnect();
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+   setTimeout(()=>{row.scrollTo({left:70,behavior:'smooth'});setTimeout(()=>row.scrollTo({left:0,behavior:'smooth'}),700)},900)}},{threshold:.6});
+ peek.observe(row);}
 
 /* row arrows */
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{const r=document.getElementById(b.dataset.row),it=r.children[0];
